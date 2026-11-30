@@ -1,0 +1,32 @@
+class Cashier {
+    private final int n;
+    private final int discount;
+    private final int[] priceByProductId;
+    private int customerCount;
+
+    public Cashier(int n, int discount, int[] products, int[] prices) {
+        this.n = n;
+        this.discount = discount;
+        this.priceByProductId = new int[201]; // product IDs are in [1, 200]
+        this.customerCount = 0;
+
+        for (int i = 0; i < products.length; i++) {
+            priceByProductId[products[i]] = prices[i];
+        }
+    }
+
+    public double getBill(int[] product, int[] amount) {
+        customerCount++;
+        long subtotal = 0;
+
+        for (int i = 0; i < product.length; i++) {
+            subtotal += (long) priceByProductId[product[i]] * amount[i];
+        }
+
+        if (customerCount % n == 0) {
+            return subtotal * ((100.0 - discount) / 100.0);
+        }
+
+        return subtotal;
+    }
+}
