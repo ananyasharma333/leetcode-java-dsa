@@ -1,0 +1,93 @@
+import java.util.*;
+
+class Solution {
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        int nextGroupId = m;
+        for (int i = 0; i < n; i++) {
+            if (group[i] == -1) {
+                group[i] = nextGroupId++;
+            }
+        }
+
+        List<List<Integer>> itemGraph = new ArrayList<>(n);
+        int[] itemIndegree = new int[n];
+        for (int i = 0; i < n; i++) {
+            itemGraph.add(new ArrayList<>());
+        }
+
+        List<List<Integer>> groupGraph = new ArrayList<>(nextGroupId);
+        int[] groupIndegree = new int[nextGroupId];
+        for (int g = 0; g < nextGroupId; g++) {
+            groupGraph.add(new ArrayList<>());
+        }
+
+        List<List<Integer>> groupItems = new ArrayList<>(nextGroupId);
+        for (int g = 0; g < nextGroupId; g++) {
+            groupItems.add(new ArrayList<>());
+        }
+        for (int i = 0; i < n; i++) {
+            groupItems.get(group[i]).add(i);
+        }
+
+        for (int i = 0; i < n; i++) {
+            int toGroup = group[i];
+            for (int prev : beforeItems.get(i)) {
+                int fromGroup = group[prev];
+                if (fromGroup == toGroup) {
+                    itemGraph.get(prev).add(i);
+                    itemIndegree[i]++;
+                } else {
+                    groupGraph.get(fromGroup).add(toGroup);
+                    groupIndegree[toGroup]++;
+                }
+            }
+        }
+
+        List<Integer> allGroups = new ArrayList<>(nextGroupId);
+        for (int g = 0; g < nextGroupId; g++) {
+            allGroups.add(g);
+        }
+
+        List<Integer> sortedGroups = topoSort(allGroups, groupGraph, groupIndegree);
+        if (sortedGroups.size() != nextGroupId) {
+            return new int[0];
+        }
+
+        int[] result = new int[n];
+        int idx = 0;
+        for (int g : sortedGroups) {
+            List<Integer> itemsInGroup = groupItems.get(g);
+            List<Integer> sortedItems = topoSort(itemsInGroup, itemGraph, itemIndegree);
+            if (sortedItems.size() != itemsInGroup.size()) {
+                return new int[0];
+            }
+            for (int item : sortedItems) {
+                result[idx++] = item;
+            }
+        }
+
+        return result;
+    }
+
+    private List<Integer> topoSort(List<Integer> nodes, List<List<Integer>> graph, int[] indegree) {
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int node : nodes) {
+            if (indegree[node] == 0) {
+                queue.offer(node);
+            }
+        }
+
+        List<Integer> order = new ArrayList<>(nodes.size());
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+            order.add(curr);
+            for (int next : graph.get(curr)) {
+                if (--indegree[next] == 0) {
+                    queue.offer(next);
+                }
+            }
+        }
+
+        return order;
+    }
+}
