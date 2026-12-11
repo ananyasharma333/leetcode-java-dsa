@@ -1,0 +1,58 @@
+class Solution {
+    public boolean canMakeSubsequence(String s, String t) {
+        int n = s.length();
+        int m = t.length();
+
+        // pref[i] = smallest index in t such that s[0..i-1] is a subsequence of t[0..pref[i]],
+        // or m if impossible. pref[0] = -1.
+        int[] pref = new int[n + 1];
+        pref[0] = -1;
+        int j = 0;
+        for (int i = 0; i < n; i++) {
+            while (j < m && t.charAt(j) != s.charAt(i)) {
+                j++;
+            }
+            if (j < m) {
+                pref[i + 1] = j;
+                j++;
+            } else {
+                pref[i + 1] = m;
+            }
+        }
+
+        // If all of s already matches in t with 0 replacements
+        if (pref[n] < m) {
+            return true;
+        }
+
+        // suff[i] = largest index in t such that s[i+1..n-1] is a subsequence of t[suff[i]..m-1],
+        // or -1 if impossible. suff[n - 1] = m.
+        int[] suff = new int[n];
+        int k = m - 1;
+        for (int i = n - 1; i >= 0; i--) {
+            if (i == n - 1) {
+                suff[i] = m;
+                continue;
+            }
+            char target = s.charAt(i + 1);
+            while (k >= 0 && t.charAt(k) != target) {
+                k--;
+            }
+            if (k >= 0) {
+                suff[i] = k;
+                k--;
+            } else {
+                suff[i] = -1;
+            }
+        }
+
+        // Try replacing s.charAt(i) for each index i in [0, n - 1]
+        for (int i = 0; i < n; i++) {
+            if (pref[i] < m && suff[i] >= 0 && pref[i] + 1 < suff[i]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
