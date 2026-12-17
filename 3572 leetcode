@@ -1,0 +1,65 @@
+class Solution {
+    public int longestArithmetic(int[] nums) {
+        int n = nums.length;
+        if (n <= 2) {
+            return n;
+        }
+
+        // left[i]: length of longest arithmetic subarray ending at index i
+        // right[i]: length of longest arithmetic subarray starting at index i
+        int[] left = new int[n];
+        int[] right = new int[n];
+        java.util.Arrays.fill(left, 2);
+        java.util.Arrays.fill(right, 2);
+        left[0] = 1;
+        right[n - 1] = 1;
+
+        int ans = 2;
+
+        for (int i = 2; i < n; i++) {
+            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {
+                left[i] = left[i - 1] + 1;
+            }
+            ans = Math.max(ans, left[i]);
+        }
+
+        for (int i = n - 3; i >= 0; i--) {
+            if (nums[i + 2] - nums[i + 1] == nums[i + 1] - nums[i]) {
+                right[i] = right[i + 1] + 1;
+            }
+            ans = Math.max(ans, right[i]);
+        }
+
+        // Case 1: Replace an endpoint to extend an adjacent arithmetic subarray by 1
+        ans = Math.max(ans, right[1] + 1);     // replace nums[0]
+        ans = Math.max(ans, left[n - 2] + 1); // replace nums[n - 1]
+
+        // Case 2: Try replacing each middle index i
+        for (int i = 1; i < n - 1; i++) {
+            // Extend only from left (i - 1) or only from right (i + 1)
+            ans = Math.max(ans, left[i - 1] + 1);
+            ans = Math.max(ans, right[i + 1] + 1);
+
+            // Bridge i - 1 and i + 1 with a constant common difference d
+            long diffSum = (long) nums[i + 1] - (long) nums[i - 1];
+            if (diffSum % 2 == 0) {
+                long d = diffSum / 2;
+                int mergedLen = 3; // nums[i-1], modified nums[i], nums[i+1]
+
+                // Check if the left arithmetic subarray has common difference d
+                if (i - 2 >= 0 && (long) nums[i - 1] - (long) nums[i - 2] == d) {
+                    mergedLen += left[i - 1] - 1; // avoid double-counting nums[i-1]
+                }
+
+                // Check if the right arithmetic subarray has common difference d
+                if (i + 2 < n && (long) nums[i + 2] - (long) nums[i + 1] == d) {
+                    mergedLen += right[i + 1] - 1; // avoid double-counting nums[i+1]
+                }
+
+                ans = Math.max(ans, mergedLen);
+            }
+        }
+
+        return ans;
+    }
+}
